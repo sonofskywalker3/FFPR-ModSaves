@@ -1,3 +1,4 @@
+using System;
 using ModSaves;
 using Xunit;
 
@@ -50,6 +51,55 @@ public class SaveSetNamesTests
     public void Problem_refuses_names_that_overlap_the_game_containers(string saveSet, bool usable)
     {
         Assert.Equal(usable, SaveSetNames.Problem(saveSet) == null);
+    }
+
+    [Theory]
+    [InlineData(new[] { "game.exe", "-modsaves-copyfrom", "Check" }, "Check")]
+    [InlineData(new[] { "game.exe", "-modsaves-saveset", "CopyT", "-modsaves-copyfrom=Check" }, "Check")]
+    [InlineData(new[] { "game.exe", "-modsaves-saveset", "CopyT" }, null)]
+    public void OptionValue_reads_any_option_by_the_same_rules(string[] args, string? expected)
+    {
+        Assert.Equal(expected, SaveSetNames.OptionValue(args, CopySetting.CommandLineOption));
+    }
+
+    [Theory]
+    [InlineData("Slot1", "Mod", "", "ModSlot1")]
+    [InlineData("System", "Mod", "", "ModSystem")]
+    [InlineData("Slot22", "CopyT", "Check", "CopyTSlot22")]
+    public void CopyTarget_is_the_set_name_and_the_game_name(string gameName, string saveSet, string sourceSet, string expected)
+    {
+        Assert.Equal(expected, SaveSetNames.CopyTarget(gameName, saveSet, sourceSet));
+        Assert.Equal(sourceSet + gameName, SaveSetNames.CopySource(gameName, sourceSet));
+    }
+
+    [Theory]
+    // no set, a set the plugin refuses, a name the game does not use, a name already prefixed, the source itself
+    [InlineData("Slot1", "", "")]
+    [InlineData("Slot1", "Slot", "")]
+    [InlineData("Slot1", "S", "")]
+    [InlineData("Slot1", "My Set", "")]
+    [InlineData("Slot21", "Mod", "")]
+    [InlineData("slot1", "Mod", "")]
+    [InlineData("ModSlot1", "Mod", "")]
+    [InlineData("../Slot1", "Mod", "")]
+    [InlineData("Slot1", "Mod", "Mod")]
+    public void CopyTarget_refuses_anything_that_is_not_the_sets_own_container(string gameName, string saveSet, string sourceSet)
+    {
+        Assert.Throws<InvalidOperationException>(() => SaveSetNames.CopyTarget(gameName, saveSet, sourceSet));
+    }
+
+    [Fact]
+    public void CopyTarget_is_never_one_of_the_games_own_containers()
+    {
+        string[] sets = { "Mod", "Slot21", "Slot3x", "System1", "Check", "A", "0" };
+        foreach (string set in sets)
+        {
+            Assert.Null(SaveSetNames.Problem(set));
+            foreach (string name in SaveSetNames.GameContainers)
+            {
+                Assert.DoesNotContain(SaveSetNames.CopyTarget(name, set, ""), SaveSetNames.GameContainers);
+            }
+        }
     }
 
     [Theory]

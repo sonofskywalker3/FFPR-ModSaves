@@ -10,9 +10,10 @@
     <TargetFramework>net6.0</TargetFramework>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>ModSaves</AssemblyName>
     <RootNamespace>ModSaves</RootNamespace>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <GameDir Condition="'$(GameDir)' == ''">C:\XboxGames\FINAL FANTASY\Content</GameDir>
     <BepInExCore>$(GameDir)\BepInEx\core</BepInExCore>
     <InteropDir>$(GameDir)\BepInEx\interop</InteropDir>
@@ -22,10 +23,20 @@
     <Reference Include="$(BepInExCore)\BepInEx.Core.dll" Private="false" />
     <Reference Include="$(BepInExCore)\BepInEx.Unity.IL2CPP.dll" Private="false" />
     <Reference Include="$(BepInExCore)\Il2CppInterop.Runtime.dll" Private="false" />
+    <Reference Include="$(BepInExCore)\Il2CppInterop.Common.dll" Private="false" />
     <Reference Include="$(BepInExCore)\0Harmony.dll" Private="false" />
     <Reference Include="$(InteropDir)\Assembly-CSharp.dll" Private="false" />
     <Reference Include="$(InteropDir)\Il2Cppmscorlib.dll" Private="false" />
     <Reference Include="$(InteropDir)\XGamingRuntime.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.CoreModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.TextRenderingModule.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(InteropDir)\UnityEngine.UIModule.dll" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- the messages in the game (PlayerNotice) -->
+    <Compile Include="..\Shared\**\*.cs" LinkBase="Shared" />
   </ItemGroup>
 
 </Project>

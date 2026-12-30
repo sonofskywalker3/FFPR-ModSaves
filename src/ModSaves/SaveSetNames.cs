@@ -31,7 +31,10 @@ public static class SaveSetNames
     /// only and never written to the config file. A missing or empty value counts as no option, so
     /// a broken command line can never switch the separate saves off.
     /// </summary>
-    public static string? FromCommandLine(string[] args)
+    public static string? FromCommandLine(string[] args) => OptionValue(args, CommandLineOption);
+
+    /// <summary>The value of "option Name" or "option=Name" on a command line, by the same rules.</summary>
+    public static string? OptionValue(string[] args, string option)
     {
         if (args == null)
         {
@@ -41,13 +44,13 @@ public static class SaveSetNames
         {
             string arg = args[i] ?? string.Empty;
             string? value = null;
-            if (arg.Equals(CommandLineOption, StringComparison.OrdinalIgnoreCase))
+            if (arg.Equals(option, StringComparison.OrdinalIgnoreCase))
             {
                 value = i + 1 < args.Length ? args[i + 1] : null;
             }
-            else if (arg.StartsWith(CommandLineOption + "=", StringComparison.OrdinalIgnoreCase))
+            else if (arg.StartsWith(option + "=", StringComparison.OrdinalIgnoreCase))
             {
-                value = arg.Substring(CommandLineOption.Length + 1);
+                value = arg.Substring(option.Length + 1);
             }
             if (value != null)
             {
@@ -116,6 +119,41 @@ public static class SaveSetNames
             return containerName!;
         }
         return saveSet + containerName;
+    }
+
+    /// <summary>
+    /// The one container a copy of the game's container may be written to: the save set's name and
+    /// the game's name, and nothing else. Throws for anything that could be a container of the
+    /// player's own saves or the container being copied from: no set, a set the plugin would refuse,
+    /// a name the game does not use, or a result that is one of the game's own names.
+    /// </summary>
+    public static string CopyTarget(string gameName, string saveSet, string sourceSet)
+    {
+        if (string.IsNullOrEmpty(saveSet) || Problem(saveSet) != null)
+        {
+            throw new InvalidOperationException($"\"{saveSet}\" is not a separate save set");
+        }
+        string target = saveSet + GameName(gameName);
+        if (Array.IndexOf(GameContainers, target) >= 0 || target == CopySource(gameName, sourceSet))
+        {
+            throw new InvalidOperationException($"\"{target}\" is not the save set's own container");
+        }
+        return target;
+    }
+
+    /// <summary>The container a copy reads: the game's own (no source set) or another save set's.</summary>
+    public static string CopySource(string gameName, string sourceSet)
+    {
+        return (sourceSet ?? string.Empty) + GameName(gameName);
+    }
+
+    private static string GameName(string name)
+    {
+        if (Array.IndexOf(GameContainers, name) < 0)
+        {
+            throw new InvalidOperationException($"\"{name}\" is not one of the game's containers");
+        }
+        return name;
     }
 
     /// <summary>The name the game uses for a stored container ("ModSlot1" back to "Slot1").</summary>

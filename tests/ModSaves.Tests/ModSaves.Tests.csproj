@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Tests the name rules alone: no game, no BepInEx. -->
+  <!-- Tests the name rules and the copy of saves alone: no game, no BepInEx. -->
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -9,6 +9,19 @@
 
   <ItemGroup>
     <Compile Include="..\..\src\ModSaves\SaveSetNames.cs" Link="SaveSetNames.cs" />
+    <Compile Include="..\..\src\ModSaves\SaveCopy.cs" Link="SaveCopy.cs" />
+    <Compile Include="..\..\src\ModSaves\SaveFileNames.cs" Link="SaveFileNames.cs" />
+    <Compile Include="..\..\src\ModSaves\CloudReading.cs" Link="CloudReading.cs" />
+    <Compile Include="..\..\src\ModSaves\CopySetting.cs" Link="CopySetting.cs" />
+    <Compile Include="..\..\src\ModSaves\FolderSaves.cs" Link="FolderSaves.cs" />
+    <Compile Include="..\..\src\ModSaves\CopyMessage.cs" Link="CopyMessage.cs" />
+    <Compile Include="..\..\src\ModSaves\FinalPath.cs" Link="FinalPath.cs" />
+    <Compile Include="..\..\src\ModSaves\Settings.cs" Link="Settings.cs" />
+    <Compile Include="..\..\src\ModSaves\SettingsText.cs" Link="SettingsText.cs" />
+    <Compile Include="..\..\src\ModSaves\SettingsMessage.cs" Link="SettingsMessage.cs" />
+    <Compile Include="..\..\src\ModSaves\SafetyStopText.cs" Link="SafetyStopText.cs" />
+    <Compile Include="..\..\src\ModSaves\StopException.cs" Link="StopException.cs" />
+    <Compile Include="..\..\src\Shared\Core\MessageLanguage.cs" Link="MessageLanguage.cs" />
   </ItemGroup>
 
   <ItemGroup>
